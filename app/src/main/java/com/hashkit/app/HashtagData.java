@@ -4,6 +4,20 @@ import java.util.*;
 
 public class HashtagData {
 
+    /**
+     * Normalises user-typed text into a bare hashtag body: lowercase, with the
+     * leading '#' and any spaces/punctuation removed (letters, digits and '_'
+     * are kept). Returns "" when nothing usable remains.
+     */
+    public static String sanitizeKeyword(String raw) {
+        if (raw == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (char c : raw.toLowerCase(Locale.ROOT).toCharArray()) {
+            if (Character.isLetterOrDigit(c) || c == '_') sb.append(c);
+        }
+        return sb.toString();
+    }
+
     // Category → 30 hashtags (first 5 are trending/top)
     private static final Map<String, String[]> DATA = new LinkedHashMap<>();
 

@@ -67,7 +67,8 @@ public class HashtagSearchActivity extends AppCompatActivity {
     }
 
     private void doSearch() {
-        String kw = etKeyword.getText().toString().trim();
+        // Strip '#', spaces and punctuation so "#travel" doesn't become "##travel".
+        String kw = HashtagData.sanitizeKeyword(etKeyword.getText().toString());
         if (kw.isEmpty()) { Toast.makeText(this, "Please enter a keyword", Toast.LENGTH_SHORT).show(); return; }
         lastKeyword = kw;
         selectedTags.clear();
@@ -215,7 +216,7 @@ public class HashtagSearchActivity extends AppCompatActivity {
     // ── Hashtag generation ──
 
     private List<HashtagItem> generateSimilar(String keyword) {
-        String kw = keyword.toLowerCase().trim().replaceAll("\\s+", "");
+        String kw = HashtagData.sanitizeKeyword(keyword);
         List<String> tags = new ArrayList<>(Arrays.asList(
             "#" + kw,
             "#" + kw + "s",
