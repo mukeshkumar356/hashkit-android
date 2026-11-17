@@ -262,6 +262,9 @@ public class ReelsDownloaderActivity extends AppCompatActivity {
     // ─── Shared helpers ───────────────────────────────────────────────────────
 
     private void onVideoFoundCallback(String url) {
+        // Results from the cobalt thread / WebView JS bridge can be posted after
+        // onDestroy() cleared the handler; don't touch the destroyed WebView/views.
+        if (isDestroyed()) return;
         if (timeoutRunnable != null) mainHandler.removeCallbacks(timeoutRunnable);
         videoUrl = url;
         if (webView != null) { webView.stopLoading(); webView.setVisibility(View.GONE); }
