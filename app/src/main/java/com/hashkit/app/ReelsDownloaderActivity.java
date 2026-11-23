@@ -1,10 +1,13 @@
 package com.hashkit.app;
 
 import android.app.DownloadManager;
+import android.Manifest;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
@@ -12,6 +15,8 @@ import android.os.Looper;
 import android.view.View;
 import android.webkit.*;
 import android.widget.*;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
@@ -35,6 +40,13 @@ public class ReelsDownloaderActivity extends AppCompatActivity {
     private volatile boolean videoFound = false;
     private Runnable timeoutRunnable;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    // POST_NOTIFICATIONS is a runtime permission on Android 13+. Without it the
+    // "Reel Downloaded" notification from DownloadReceiver is silently dropped.
+    // The download itself does not need it, so start it whatever the answer.
+    private final ActivityResultLauncher<String> notificationPermission =
+        registerForActivityResult(new ActivityResultContracts.RequestPermission(),
+            granted -> enqueueDownload());
 
     private static final String CHROME_UA =
         "Mozilla/5.0 (Linux; Android 13; Pixel 7) "
@@ -309,6 +321,17 @@ public class ReelsDownloaderActivity extends AppCompatActivity {
     // ─── Download ─────────────────────────────────────────────────────────────
 
     private void downloadVideo() {
+        if (videoUrl == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+            return;
+        }
+        enqueueDownload();
+    }
+
+    private void enqueueDownload() {
         if (videoUrl == null) return;
         try {
             DownloadManager.Request req = new DownloadManager.Request(Uri.parse(videoUrl));
