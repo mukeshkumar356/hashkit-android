@@ -23,4 +23,21 @@ public class HashtagDataTest {
         assertEquals("", HashtagData.sanitizeKeyword(" !? "));
         assertEquals("", HashtagData.sanitizeKeyword(null));
     }
+
+    @Test
+    public void getHashtags_symbolOnlyKeywordFallsBackToLifestyle() {
+        String[] tags = HashtagData.getHashtags("!!!");
+        for (String t : tags) assertTrue(t.length() > 1);
+    }
+
+    @Test
+    public void getHashtags_nonAsciiKeywordIsKeptInTags() {
+        String[] tags = HashtagData.getHashtags("\u0939\u093f\u0902\u0926\u0940");
+        assertEquals("#\u0939\u093f\u0902\u0926\u0940", tags[0]);
+    }
+
+    @Test
+    public void sanitizeKeyword_keepsDevanagariCombiningMarks() {
+        assertEquals("\u0939\u093f\u0902\u0926\u0940", HashtagData.sanitizeKeyword("#\u0939\u093f\u0902\u0926\u0940"));
+    }
 }

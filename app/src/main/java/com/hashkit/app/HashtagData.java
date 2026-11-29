@@ -7,13 +7,18 @@ public class HashtagData {
     /**
      * Normalises user-typed text into a bare hashtag body: lowercase, with the
      * leading '#' and any spaces/punctuation removed (letters, digits and '_'
-     * are kept). Returns "" when nothing usable remains.
+     * and combining marks are kept). Returns "" when nothing usable remains.
      */
     public static String sanitizeKeyword(String raw) {
         if (raw == null) return "";
         StringBuilder sb = new StringBuilder();
         for (char c : raw.toLowerCase(Locale.ROOT).toCharArray()) {
-            if (Character.isLetterOrDigit(c) || c == '_') sb.append(c);
+            // Combining marks (Devanagari matras/virama etc.) are not letters but are
+            // part of the word; dropping them mangles Hindi keywords.
+            int type = Character.getType(c);
+            if (Character.isLetterOrDigit(c) || c == '_'
+                    || type == Character.NON_SPACING_MARK
+                    || type == Character.COMBINING_SPACING_MARK) sb.append(c);
         }
         return sb.toString();
     }
@@ -156,8 +161,11 @@ public class HashtagData {
     }
 
     private static String[] generateFromKeyword(String keyword) {
-        String kw = keyword.toLowerCase().replaceAll("\\s+", "").replaceAll("[^a-z0-9]", "");
-        String kwSpace = keyword.toLowerCase().replaceAll("[^a-z0-9 ]", "").replaceAll("\\s+", "");
+        // Keep any letters/digits (incl. Hindi etc.), which Instagram allows in hashtags.
+        // Previously non-ASCII or symbol-only input collapsed to "" and produced bare
+        // "#", "#photography"... tags; fall back to generic tags in that case.
+        String kw = sanitizeKeyword(keyword);
+        if (kw.isEmpty()) return DATA.get("lifestyle");
 
         List<String> tags = new ArrayList<>();
         // Direct keyword tags
