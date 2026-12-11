@@ -40,4 +40,22 @@ public class HashtagDataTest {
     public void sanitizeKeyword_keepsDevanagariCombiningMarks() {
         assertEquals("\u0939\u093f\u0902\u0926\u0940", HashtagData.sanitizeKeyword("#\u0939\u093f\u0902\u0926\u0940"));
     }
+
+    @Test
+    public void getHashtags_prefixMatchesCategory() {
+        assertArrayEquals(HashtagData.getHashtags("food"), HashtagData.getHashtags("Foodie"));
+        assertArrayEquals(HashtagData.getHashtags("travel"), HashtagData.getHashtags("#travel"));
+        assertArrayEquals(HashtagData.getHashtags("fitness"), HashtagData.getHashtags("fit"));
+    }
+
+    @Test
+    public void getHashtags_doesNotMatchCategoryInsideUnrelatedWord() {
+        // "startup", "party" and "heart" contain "art" but are not art keywords.
+        String[] art = HashtagData.getHashtags("art");
+        for (String kw : new String[]{"startup", "party", "heart"}) {
+            String[] tags = HashtagData.getHashtags(kw);
+            assertFalse(kw, java.util.Arrays.equals(art, tags));
+            assertEquals("#" + kw, tags[0]);
+        }
+    }
 }

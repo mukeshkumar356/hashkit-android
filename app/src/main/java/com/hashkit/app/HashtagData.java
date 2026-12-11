@@ -150,12 +150,15 @@ public class HashtagData {
     }
 
     public static String[] getHashtags(String category) {
-        String key = category.toLowerCase().trim();
+        // Drop '#', spaces and punctuation so "#Travel" still finds the travel tags.
+        String key = sanitizeKeyword(category);
         if (DATA.containsKey(key)) return DATA.get(key);
 
-        // Fuzzy match
+        // Fuzzy match on prefixes only ("foodie" -> food, "fit" -> fitness). A plain
+        // substring test sent unrelated keywords such as "startup", "party" or
+        // "heart" to the art hashtags because they happen to contain "art".
         for (String k : DATA.keySet()) {
-            if (k.contains(key) || key.contains(k)) return DATA.get(k);
+            if (key.startsWith(k) || (key.length() >= 3 && k.startsWith(key))) return DATA.get(k);
         }
         return generateFromKeyword(category);
     }
