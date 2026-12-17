@@ -199,7 +199,14 @@ public class HashtagData {
         return new ArrayList<>(DATA.keySet());
     }
 
-    // Map ML Kit labels to our categories
+    /** True if {@code word} appears in {@code label} as a whole word, not inside another word. */
+    private static boolean hasWord(String label, String word) {
+        return java.util.regex.Pattern.compile("\\b" + word + "\\b").matcher(label).find();
+    }
+
+    // Map ML Kit labels to our categories.
+    // "tree" and "art" are matched as whole words: as substrings they hijacked
+    // "street" (-> nature instead of travel) and "smartphone"/"party"/"heart" (-> art).
     public static String labelToCategory(String label) {
         label = label.toLowerCase();
         if (label.contains("food") || label.contains("dish") || label.contains("cuisine")
@@ -216,7 +223,7 @@ public class HashtagData {
                 || label.contains("running") || label.contains("muscle"))
             return "fitness";
         if (label.contains("sky") || label.contains("mountain") || label.contains("forest")
-                || label.contains("tree") || label.contains("flower") || label.contains("plant")
+                || hasWord(label, "tree") || label.contains("flower") || label.contains("plant")
                 || label.contains("ocean") || label.contains("river") || label.contains("lake")
                 || label.contains("grass") || label.contains("landscape") || label.contains("sunset"))
             return "nature";
@@ -224,7 +231,7 @@ public class HashtagData {
                 || label.contains("architecture") || label.contains("street") || label.contains("road")
                 || label.contains("vehicle") || label.contains("airplane") || label.contains("hotel"))
             return "travel";
-        if (label.contains("art") || label.contains("paint") || label.contains("drawing")
+        if (hasWord(label, "art") || label.contains("paint") || label.contains("drawing")
                 || label.contains("sculpture") || label.contains("design") || label.contains("illustration"))
             return "art";
         if (label.contains("music") || label.contains("guitar") || label.contains("piano")

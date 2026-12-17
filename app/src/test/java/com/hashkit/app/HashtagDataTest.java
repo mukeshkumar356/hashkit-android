@@ -58,4 +58,14 @@ public class HashtagDataTest {
             assertEquals("#" + kw, tags[0]);
         }
     }
+
+    @Test
+    public void labelToCategory_matchesTreeAndArtAsWholeWordsOnly() {
+        assertEquals("travel", HashtagData.labelToCategory("Street"));
+        assertEquals("tech", HashtagData.labelToCategory("Smartphone"));
+        assertEquals("nature", HashtagData.labelToCategory("Tree"));
+        assertEquals("nature", HashtagData.labelToCategory("Palm tree"));
+        assertEquals("art", HashtagData.labelToCategory("Art"));
+        assertEquals("art", HashtagData.labelToCategory("Modern art"));
+    }
 }
