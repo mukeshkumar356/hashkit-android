@@ -81,6 +81,13 @@ public class HashtagSearchActivity extends AppCompatActivity {
             ? generateSimilar(keyword)
             : generateRelated(keyword);
 
+        // Switching Similar/Related rebuilds the chips; drop selections that are no
+        // longer on screen so "N selected" and Copy don't include invisible tags.
+        Set<String> visible = new HashSet<>();
+        for (HashtagItem item : tags) visible.add(item.tag);
+        selectedTags.retainAll(visible);
+        updateSelectedCount();
+
         List<HashtagItem> easy   = new ArrayList<>();
         List<HashtagItem> medium = new ArrayList<>();
         List<HashtagItem> hard   = new ArrayList<>();
