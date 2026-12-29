@@ -68,4 +68,17 @@ public class HashtagDataTest {
         assertEquals("art", HashtagData.labelToCategory("Art"));
         assertEquals("art", HashtagData.labelToCategory("Modern art"));
     }
+
+    @Test
+    public void labelToCategory_isIndependentOfDefaultLocale() {
+        // In a Turkish locale "I".toLowerCase() is a dotless i, which broke keyword matching.
+        java.util.Locale old = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(new java.util.Locale("tr", "TR"));
+            assertEquals("art", HashtagData.labelToCategory("ILLUSTRATION"));
+            assertEquals("fitness", HashtagData.labelToCategory("FITNESS"));
+        } finally {
+            java.util.Locale.setDefault(old);
+        }
+    }
 }

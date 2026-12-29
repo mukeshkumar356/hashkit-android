@@ -208,7 +208,7 @@ public class HashtagData {
     // "tree" and "art" are matched as whole words: as substrings they hijacked
     // "street" (-> nature instead of travel) and "smartphone"/"party"/"heart" (-> art).
     public static String labelToCategory(String label) {
-        label = label.toLowerCase();
+        label = label.toLowerCase(Locale.ROOT);
         if (label.contains("food") || label.contains("dish") || label.contains("cuisine")
                 || label.contains("fruit") || label.contains("vegetable") || label.contains("meal")
                 || label.contains("drink") || label.contains("bakery") || label.contains("pizza")
